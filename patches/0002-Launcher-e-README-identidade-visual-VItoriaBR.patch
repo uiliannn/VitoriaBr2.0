@@ -1,0 +1,248 @@
+From 37977fc9f122fab31517a24bc2ea80110e6973fc Mon Sep 17 00:00:00 2001
+From: uiliannn <uiliaannn@gmail.com>
+Date: Tue, 1 Dec 2026 01:40:29 -0300
+Subject: [PATCH 2/2] Launcher e README: identidade visual VItoriaBR
+
+---
+ README.md                     | 26 +++++++++++++-------------
+ apps/acontese/Cargo.toml      |  2 +-
+ apps/acontese/build.rs        |  4 ++--
+ apps/acontese/src/icone.rs    |  8 ++++----
+ apps/acontese/src/main.rs     |  2 +-
+ apps/acontese/src/ui/mod.rs   | 10 +++++-----
+ apps/acontese/src/ui/telas.rs | 10 +++++-----
+ 7 files changed, 31 insertions(+), 31 deletions(-)
+
+diff --git a/README.md b/README.md
+index 73ced2e5..f112953b 100644
+--- a/README.md
++++ b/README.md
+@@ -1,11 +1,12 @@
+-# AconteseNvidia
++# VItoriaBR
+ 
+-**Fork do [VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA) feito para deixar o VIctory mais fácil
+-de usar, com foco em desempenho e melhorias.** O VIctory-NVIDIA, de trustno1-coder, é a linhagem do
+-[VIctory](https://github.com/Marvisak/VIctory) afinada para placas NVIDIA. Este fork mantém tudo o que ele faz e
+-acrescenta:
++**Camada de tradução Xbox→PC do VIctory no Windows, com foco em desempenho e facilidade de uso.** O VItoriaBR parte
++do [AconteseNvidia](https://github.com/Rafa23xz/AconteseNvidia), que por sua vez é um fork do
++[VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA) (a linhagem do
++[VIctory](https://github.com/Marvisak/VIctory) afinada para placas NVIDIA). Mantém tudo o que eles fazem e acrescenta
++a identidade, o launcher e o menu F1 do VItoriaBR:
+ 
+-- **Um launcher de verdade** (`apps/acontese`, `AconteseNvidia.exe`): um app nativo do Windows que instala, configura e
++- **Launcher VItoriaBR** (`apps/acontese`, `AconteseNvidia.exe`): um app nativo do Windows que instala, configura e
+   abre o jogo. Ele faz o seguinte:
+   - escolhe a pasta do jogo;
+   - baixa os arquivos oficiais do DLSS e da geração de quadros direto da NVIDIA;
+@@ -13,10 +14,9 @@ acrescenta:
+   - guarda as mesmas configurações do menu F1 do jogo, no mesmo arquivo.
+ 
+   A capa é a arte da **sua** cópia do jogo, lida da pasta dela.
+-- **Menu F1 em português**, em abas (Gráficos, Tela, Controles, Avançado, Sistema), com a descrição de cada opção ao
+-  lado. Quando você muda algo que só vale com o jogo aberto de novo, o menu pergunta se reinicia agora. Na primeira
+-  partida com um motor novo, ele convida a preparar os shaders e as pipelines. O DLSS tem os modos Qualidade,
+-  Equilibrado, Desempenho, **Ultra Desempenho** e DLAA.
++- **Menu F1 do VItoriaBR em português**, em abas (Gráficos, Tela, Controles, Avançado, Sistema), com a descrição de
++  cada opção ao lado. Quando você muda algo que só vale com o jogo aberto de novo, o menu pergunta se reinicia agora.
++  Na primeira partida com um motor novo, ele convida a preparar os shaders e as pipelines.
+ - **Desempenho (v1.0 — 30+ FPS de dia na cidade sem Frame Generation)**: pacote completo de otimizações da thread de
+   envio, `write watch` em lote, memória/texturas e fila de comandos, além do escalonamento automático das threads de
+   trabalho conforme os núcleos lógicos do PC (`THIN`, `VIEW`, `UNDER`, `LAND`). Inclui as chaves principais:
+@@ -120,7 +120,7 @@ atualizações gera o par com `AconteseNvidia.exe --gerar-chave <pasta>` e troca
+ ## Usar
+ 
+ 1. Numa pasta qualquer (pode ser a do jogo), ponha o `AconteseNvidia.exe` e, dentro dela, o `victory.exe` em `engine\`.
+-2. Abra o **AconteseNvidia** e vá em **INSTALAÇÃO**:
++2. Abra o **VItoriaBR** e vá em **INSTALAÇÃO**:
+    - **ESCOLHER PASTA**: a pasta do seu jogo (a que tem `game_scarlett_master.exe`). Se o launcher estiver dentro dela,
+      ele acha sozinho;
+    - **BAIXAR DA NVIDIA**: ~35 MB do repositório oficial (só os arquivos usados), conferidos pela assinatura;
+@@ -181,7 +181,7 @@ Este fork é feito do trabalho de muita gente; o histórico do Git está inteiro
+ - **[sixmoon](https://github.com/srmooon/sixmoon)**, de srmoon (GPL-3.0-or-later): o desenho do menu F1 com as fontes
+   do Windows sobre a imagem (`crates/victory-gpu/src/host/ui.rs`, trazido com o crédito no cabeçalho) e a ideia de
+   perguntar pelo reinício e pelo preparo. O visual e as abas do nosso F1 são próprios.
+-- **VIctory Brasil**: o launcher AconteseNvidia, o pacote da thread de envio e o menu F1 em português.
++- **VIctory Brasil / AconteseNvidia**: a base do launcher, o pacote da thread de envio e o menu F1 em português.
+ - O NVIDIA Streamline, o DLSS e o Reflex são da NVIDIA, sob as licenças dela, e são baixados direto do repositório
+   oficial.
+ - Boa parte do código, aqui e no VIctory-NVIDIA, foi escrita com [Claude Code](https://claude.com/claude-code).
+@@ -193,5 +193,5 @@ licença está indicado em [docs/asset-policy.md](docs/asset-policy.md). O carre
+ [XCL](https://github.com/ivall/xcl) (GPL-2.0-only), declarado no cabeçalho de
+ `crates/victory-loader/src/console_insn.rs` e `console_insn_decode.rs`.
+ 
+-O AconteseNvidia não é afiliado à Rockstar Games, à Take-Two, à Microsoft nem à NVIDIA. Todas as marcas pertencem aos
++O VItoriaBR não é afiliado à Rockstar Games, à Take-Two, à Microsoft nem à NVIDIA. Todas as marcas pertencem aos
+ seus donos.
+diff --git a/apps/acontese/Cargo.toml b/apps/acontese/Cargo.toml
+index dac9d4a2..13c28d49 100644
+--- a/apps/acontese/Cargo.toml
++++ b/apps/acontese/Cargo.toml
+@@ -1,6 +1,6 @@
+ [package]
+ name = "acontese"
+-description = "AconteseNvidia: launcher, instalador e configurações do VIctory (fusão trustno1 + nosso pacote)"
++description = "VItoriaBR: launcher, instalador e configurações do VIctory (base AconteseNvidia + nosso pacote)"
+ # A versão do launcher é a da Release (tag vX.Y.Z): a atualização automática compara por ela.
+ version = "1.0.0"
+ edition.workspace = true
+diff --git a/apps/acontese/build.rs b/apps/acontese/build.rs
+index 2a8b4af2..3109af8e 100644
+--- a/apps/acontese/build.rs
++++ b/apps/acontese/build.rs
+@@ -34,12 +34,12 @@ BEGIN
+     BLOCK "041604B0"
+     BEGIN
+       VALUE "CompanyName", "VIctory Brasil"
+-      VALUE "FileDescription", "AconteseNvidia"
++      VALUE "FileDescription", "VItoriaBR"
+       VALUE "FileVersion", "{versao}"
+       VALUE "InternalName", "AconteseNvidia"
+       VALUE "LegalCopyright", "GPL-3.0-or-later"
+       VALUE "OriginalFilename", "AconteseNvidia.exe"
+-      VALUE "ProductName", "AconteseNvidia"
++      VALUE "ProductName", "VItoriaBR"
+       VALUE "ProductVersion", "{versao}"
+     END
+   END
+diff --git a/apps/acontese/src/icone.rs b/apps/acontese/src/icone.rs
+index 044012f1..f37488ed 100644
+--- a/apps/acontese/src/icone.rs
++++ b/apps/acontese/src/icone.rs
+@@ -20,7 +20,7 @@ use crate::config;
+ /// Os tamanhos do ícone (o Windows escolhe o mais perto do que precisa).
+ const TAMANHOS: [u32; 6] = [256, 64, 48, 32, 24, 16];
+ 
+-const NOME_DO_ATALHO: &str = "AconteseNvidia.lnk";
++const NOME_DO_ATALHO: &str = "VItoriaBR.lnk";
+ 
+ fn texto(p: &Path) -> HSTRING {
+     HSTRING::from(p.to_string_lossy().as_ref())
+@@ -144,7 +144,7 @@ pub fn tem_atalho() -> bool {
+     pasta_conhecida(&FOLDERID_Desktop).is_some_and(|p| p.join(NOME_DO_ATALHO).is_file())
+ }
+ 
+-/// Cria (ou refaz) o atalho "AconteseNvidia" na área de trabalho e no Menu Iniciar, com o ícone VI da cópia do usuário
++/// Cria (ou refaz) o atalho "VItoriaBR" na área de trabalho e no Menu Iniciar, com o ícone VI da cópia do usuário
+ /// (ou o do exe). Volta onde ficaram.
+ pub fn criar_atalhos(exe: &Path, icone: Option<&Path>) -> Result<Vec<PathBuf>, String> {
+     let mut feitos = Vec::new();
+@@ -155,7 +155,7 @@ pub fn criar_atalhos(exe: &Path, icone: Option<&Path>) -> Result<Vec<PathBuf>, S
+     Ok(feitos)
+ }
+ 
+-/// O atalho `AconteseNvidia.lnk` em `base`, abrindo `exe` (na pasta dele) com o ícone `icone` (ou o do exe).
++/// O atalho `VItoriaBR.lnk` em `base`, abrindo `exe` (na pasta dele) com o ícone `icone` (ou o do exe).
+ fn criar_atalho_em(base: &Path, exe: &Path, icone: Option<&Path>) -> Result<PathBuf, String> {
+     let lnk = base.join(NOME_DO_ATALHO);
+     // SAFETY: objetos COM nossos, na thread de quem chama (a da janela é STA, iniciada no `ui::run`).
+@@ -165,7 +165,7 @@ fn criar_atalho_em(base: &Path, exe: &Path, icone: Option<&Path>) -> Result<Path
+         if let Some(dir) = exe.parent() {
+             let _ = link.SetWorkingDirectory(&texto(dir));
+         }
+-        let _ = link.SetDescription(&HSTRING::from("AconteseNvidia: o launcher do VIctory"));
++        let _ = link.SetDescription(&HSTRING::from("VItoriaBR: o launcher do VIctory"));
+         let _ = link.SetIconLocation(&texto(icone.unwrap_or(exe)), 0);
+         let arquivo: IPersistFile = link.cast().map_err(|e| e.to_string())?;
+         arquivo.Save(&texto(&lnk), true).map_err(|e| format!("não deu para gravar {}: {e}", lnk.display()))?;
+diff --git a/apps/acontese/src/main.rs b/apps/acontese/src/main.rs
+index 14f327c9..073bb589 100644
+--- a/apps/acontese/src/main.rs
++++ b/apps/acontese/src/main.rs
+@@ -100,7 +100,7 @@ fn main() {
+ pub(crate) fn message_box(text: &str) {
+     use windows_sys::Win32::UI::WindowsAndMessaging::{MB_ICONWARNING, MB_OK, MessageBoxW};
+     let wide = |s: &str| s.encode_utf16().chain(Some(0)).collect::<Vec<u16>>();
+-    let (text, title) = (wide(text), wide("AconteseNvidia"));
++    let (text, title) = (wide(text), wide("VItoriaBR"));
+     // SAFETY: textos terminados em zero que vivem durante a chamada.
+     unsafe { MessageBoxW(std::ptr::null_mut(), text.as_ptr(), title.as_ptr(), MB_OK | MB_ICONWARNING) };
+ }
+diff --git a/apps/acontese/src/ui/mod.rs b/apps/acontese/src/ui/mod.rs
+index 71d6f805..fbff8095 100644
+--- a/apps/acontese/src/ui/mod.rs
++++ b/apps/acontese/src/ui/mod.rs
+@@ -387,7 +387,7 @@ unsafe fn criar_janela() -> windows::core::Result<HWND> {
+         CreateWindowExW(
+             WINDOW_EX_STYLE::default(),
+             classe,
+-            w!("AconteseNvidia"),
++            w!("VItoriaBR"),
+             WS_OVERLAPPEDWINDOW,
+             CW_USEDEFAULT,
+             CW_USEDEFAULT,
+@@ -550,7 +550,7 @@ unsafe extern "system" fn janela(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -
+                         "mover" => "Os arquivos estão sendo movidos para a pasta do launcher. Fechar agora interrompe: a origem só é apagada depois que tudo foi copiado, então nada se perde, mas a pasta em andamento fica no lugar antigo.\n\nFechar mesmo?",
+                         _ => "O download da NVIDIA está em andamento. Fechar agora o interrompe.\n\nFechar mesmo?",
+                     };
+-                    let r = MessageBoxW(Some(hwnd), &HSTRING::from(texto), w!("AconteseNvidia"), MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2);
++                    let r = MessageBoxW(Some(hwnd), &HSTRING::from(texto), w!("VItoriaBR"), MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2);
+                     if r != IDYES {
+                         return LRESULT(0);
+                     }
+@@ -687,7 +687,7 @@ fn modal(hwnd: HWND, m: Modal) {
+                 )
+             };
+             // SAFETY: caixa de mensagem da nossa janela, com o `App` livre.
+-            let r = unsafe { MessageBoxW(Some(hwnd), &HSTRING::from(texto), w!("AconteseNvidia"), MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2) };
++            let r = unsafe { MessageBoxW(Some(hwnd), &HSTRING::from(texto), w!("VItoriaBR"), MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2) };
+             if r == IDYES {
+                 com_app(|a| a.comecar_tarefa("mover"));
+             }
+@@ -695,7 +695,7 @@ fn modal(hwnd: HWND, m: Modal) {
+         Modal::Convite => {
+             let texto = "Preparar shaders e pipelines agora?\n\nÉ recomendado na primeira vez: leva alguns minutos e tira os engasgos.\n\nSim: prepara e abre o jogo ao terminar.\nNão (agora não): abre o jogo já, e a pergunta não volta até o motor mudar. Dá para preparar depois, em INSTALAÇÃO.";
+             // SAFETY: caixa de mensagem da nossa janela, com o `App` livre.
+-            let r = unsafe { MessageBoxW(Some(hwnd), &HSTRING::from(texto), w!("AconteseNvidia"), MB_YESNO | MB_ICONQUESTION) };
++            let r = unsafe { MessageBoxW(Some(hwnd), &HSTRING::from(texto), w!("VItoriaBR"), MB_YESNO | MB_ICONQUESTION) };
+             if r == IDYES {
+                 com_app(|a| a.preparar_e_jogar());
+             } else {
+@@ -1190,7 +1190,7 @@ impl App {
+             }
+             let titulo = match nome {
+                 "nvidia" => "Baixando os arquivos oficiais da NVIDIA",
+-                "atualizar" => "Atualizando o AconteseNvidia",
++                "atualizar" => "Atualizando o VItoriaBR",
+                 "motor" => "Baixando o motor do GitHub",
+                 "mover" => "Trazendo tudo para a pasta do launcher",
+                 "limpar" => "Limpando o cache de shaders",
+diff --git a/apps/acontese/src/ui/telas.rs b/apps/acontese/src/ui/telas.rs
+index 2d5ff123..c200c381 100644
+--- a/apps/acontese/src/ui/telas.rs
++++ b/apps/acontese/src/ui/telas.rs
+@@ -233,8 +233,8 @@ pub fn topo(p: &mut Pintor, w: f32) {
+     let g = p.g;
+     let marca = Ret::new(16.0, 11.0, 28.0, 24.0);
+     g.degrade("marca", SOL, marca, 5.0, (marca.x, marca.y), (marca.direita(), marca.baixo()));
+-    g.texto("AN", Estilo::Botao, Ret::new(marca.x, marca.y + 4.0, marca.w, 16.0), Alinha::Centro, BRANCO);
+-    g.texto("ACONTESE NVIDIA", Estilo::Aba, Ret::new(54.0, 15.0, 300.0, 18.0), Alinha::Esq, TEXTO.a(0.92));
++    g.texto("VI", Estilo::Botao, Ret::new(marca.x, marca.y + 4.0, marca.w, 16.0), Alinha::Centro, BRANCO);
++    g.texto("VITORIABR", Estilo::Aba, Ret::new(54.0, 15.0, 300.0, 18.0), Alinha::Esq, TEXTO.a(0.92));
+     p.botao(Ret::new(w - 92.0, 0.0, 46.0, 34.0), "—", Tipo::Janela, Some(Acao::Minimizar));
+     p.botao(Ret::new(w - 46.0, 0.0, 46.0, 34.0), "✕", Tipo::Fechar, Some(Acao::Fechar));
+ }
+@@ -296,8 +296,8 @@ pub fn inicio(p: &mut Pintor, d: &Dados, w: f32, h: f32) {
+     let x = dir - largura;
+     let mut y = base - 352.0;
+     // Sombra atrás da marca: legível sobre qualquer parte da capa.
+-    g.texto("ACONTESE", Estilo::Logo, Ret::new(x + 2.0, y + 3.0, largura, 72.0), Alinha::Dir, FUNDO.a(0.55));
+-    g.texto_degrade("ACONTESE", Estilo::Logo, Ret::new(x, y, largura, 72.0), Alinha::Dir, "logo", LOGO);
++    g.texto("VITORIABR", Estilo::Logo, Ret::new(x + 2.0, y + 3.0, largura, 72.0), Alinha::Dir, FUNDO.a(0.55));
++    g.texto_degrade("VITORIABR", Estilo::Logo, Ret::new(x, y, largura, 72.0), Alinha::Dir, "logo", LOGO);
+     y += 70.0;
+     g.texto("NVIDIA · VICTORY BRASIL", Estilo::LogoSub, Ret::new(x + 1.0, y + 2.0, largura, 22.0), Alinha::Dir, FUNDO.a(0.6));
+     g.texto("NVIDIA · VICTORY BRASIL", Estilo::LogoSub, Ret::new(x, y, largura, 22.0), Alinha::Dir, CIANO);
+@@ -504,7 +504,7 @@ pub fn instalacao(p: &mut Pintor, d: &Dados, w: f32, h: f32) {
+     caixa(g, painel);
+     let esquerda = Ret::new(painel.x + 28.0, painel.y + 18.0, (painel.w - 84.0) * 0.57, painel.h - 36.0);
+     g.texto("INSTALAÇÃO", Estilo::Titulo, Ret::new(esquerda.x, esquerda.y, 400.0, 40.0), Alinha::Esq, TEXTO);
+-    let sub = "Aponte para a sua cópia do jogo. Nada do jogo é distribuído pelo AconteseNvidia.";
++    let sub = "Aponte para a sua cópia do jogo. Nada do jogo é distribuído pelo VItoriaBR.";
+     g.texto(sub, Estilo::Pequeno, Ret::new(esquerda.x + 2.0, esquerda.y + 42.0, esquerda.w, 18.0), Alinha::Esq, APAGADO);
+ 
+     let f = d.foto;
+-- 
+2.54.0.windows.3
+

@@ -1,0 +1,496 @@
+From 7bf8185ab9d8d137fb34950f89667ed49219e564 Mon Sep 17 00:00:00 2001
+From: uiliannn <uiliaannn@gmail.com>
+Date: Tue, 1 Dec 2026 01:37:04 -0300
+Subject: [PATCH 1/2] Menu F1: identidade visual VItoriaBR (GTA VI / Vice
+ City), rotulos PT-BR e advisor automatico desligado
+
+---
+ crates/victory-gpu/src/host/menu.rs  | 228 ++++++++++++++++++++-------
+ crates/victory-gpu/src/host/panel.rs |  20 +--
+ crates/victory-gpu/src/host/ui.rs    |  25 ++-
+ 3 files changed, 195 insertions(+), 78 deletions(-)
+
+diff --git a/crates/victory-gpu/src/host/menu.rs b/crates/victory-gpu/src/host/menu.rs
+index c17018b6..ab6e4ae4 100644
+--- a/crates/victory-gpu/src/host/menu.rs
++++ b/crates/victory-gpu/src/host/menu.rs
+@@ -87,7 +87,7 @@ const STAGES: &[(&str, &str)] = &[("2", "2"), ("1", "1"), ("0", "0 (DESLIGADO)")
+ #[rustfmt::skip]
+ const ITEMS: &[Item] = &[
+     // GRÁFICOS
+-    Item { var: DLSS, label: "DLSS", values: &[("performance", "DESEMPENHO"), ("balanced", "EQUILIBRADO"), ("quality", "QUALIDADE"), ("dlaa", "DLAA (NATIVO)"), ("off", "DESLIGADO")], live: false, tab: Tab::Graficos,
++    Item { var: DLSS, label: "SUPER RESOLUÇÃO DLSS", values: &[("performance", "DESEMPENHO"), ("balanced", "EQUILIBRADO"), ("quality", "QUALIDADE"), ("dlaa", "DLAA (NATIVO)"), ("off", "DESLIGADO")], live: false, tab: Tab::Graficos,
+         about: "NVIDIA DLSS: o jogo desenha uma imagem menor e o DLSS a amplia. DESEMPENHO é o mais rápido e estável; EQUILIBRADO e QUALIDADE aumentam a nitidez. Precisa de placa RTX. DESLIGADO: a imagem como o jogo a desenha." },
+     Item { var: FRAMEGEN, label: "GERAÇÃO DE QUADROS", values: &[("0", "DESLIGADA"), ("2", "2X"), ("3", "3X"), ("4", "4X"), ("5", "5X"), ("6", "6X (MÁXIMO)")], live: false, tab: Tab::Graficos,
+         about: "Cria quadros entre os quadros do jogo: movimento mais suave, um pouco mais de atraso nos comandos. 2X mostra o dobro de quadros. 3X ou mais pede uma placa RTX 50." },
+@@ -98,19 +98,19 @@ const ITEMS: &[Item] = &[
+         about: "Um mod de terceiros, não nosso (github.com/dashdogy/MFG-Unlocker, licença MIT): liga a geração de quadros do DLSS nas placas RTX 20 e 30. LIGADO: baixado do GitHub do autor na próxima partida (versão 1.7.2, conferida pelo SHA-256 publicado) e carregado com a geração de quadros do DLSS. A NVIDIA não dá suporte: se o jogo falhar, desligue." },
+     Item { var: "VICTORY_FORCE_MFG_RTX40", label: "FORÇAR 3X NA RTX 40 (MOD)", values: UNSET_ON, live: false, tab: Tab::Graficos,
+         about: "RTX 40: geração de quadros 3X do DLSS pelo MFG Unlocker (um mod). Sem o ritmo de quadros da RTX 50, os quadros ficam menos regulares que no 2X. Se a placa não der mais, fica 2X. Vale na próxima partida." },
+-    Item { var: "VICTORY_MOVIE_GATE", label: "PAUSAR A GERAÇÃO NOS VÍDEOS", values: UNSET_ON, live: false, tab: Tab::Graficos,
++    Item { var: "VICTORY_MOVIE_GATE", label: "PAUSAR GERAÇÃO NOS VÍDEOS", values: UNSET_ON, live: false, tab: Tab::Graficos,
+         about: "LIGADO: a geração de quadros pausa enquanto o jogo toca um vídeo. No mundo o jogo mexe com vídeo quase todo quadro, então LIGADO pode deixar a geração desligada o tempo todo." },
+     Item { var: "VICTORY_DLSS_PRESET", label: "MODELO DO DLSS", values: &[("", "PADRÃO DO JOGO"), ("auto", "AUTOMÁTICO (PELO MODO)"), ("k", "K"), ("j", "J"), ("m", "M"), ("l", "L")], live: false, tab: Tab::Graficos,
+         about: "O modelo do DLSS que amplia a imagem. PADRÃO DO JOGO: o que vem com o jogo. AUTOMÁTICO: o que a NVIDIA indica para cada modo (M no Desempenho, L no Ultra Desempenho, K nos outros). Ou escolha um." },
+     Item { var: "VICTORY_BVH_BUILDER", label: "RAY TRACING", values: UNSET_ON, live: false, tab: Tab::Graficos,
+         about: "O ray tracing do jogo: luz, sombras e reflexos. Fica mais bonito, mas é mais lento e usa mais memória da placa. Atenção: ligar ou desligar muda a chave do cache de shaders, e a partida seguinte precisa preparar tudo de novo (o menu pergunta). DESLIGADO: a estimativa de luz substitui." },
+-    Item { var: "VICTORY_AMBIENT", label: "ESTIMATIVA DE LUZ", values: &[("0.8", "0.8"), ("1", "1"), ("0.5", "0.5"), ("", "DESLIGADA")], live: false, tab: Tab::Graficos,
++    Item { var: "VICTORY_AMBIENT", label: "ILUMINAÇÃO INDIRETA", values: &[("0.8", "0.8"), ("1", "1"), ("0.5", "0.5"), ("", "DESLIGADA")], live: false, tab: Tab::Graficos,
+         about: "Luz para os lugares que o jogo ilumina com o ray tracing, feita sem ele. Mais alto deixa a sombra mais clara. DESLIGADA: nenhuma, então salas e sombras ficam mais escuras." },
+     Item { var: "VICTORY_SHADOW_LIFT", label: "CLAREAR SOMBRAS", values: &[("0", "0% (DESLIGADO)"), ("0.03", "10%"), ("0.06", "20%"), ("0.09", "30%"), ("0.12", "40%"), ("0.15", "50%"), ("0.18", "60%"), ("0.21", "70%"), ("0.24", "80%"), ("0.27", "90%"), ("0.3", "100% (MÁXIMO)")], live: true, tab: Tab::Graficos,
+         about: "Clareia os pixels escuros da cena antes da interface. 0% é desligado, 100% é o máximo. Muda na hora e fica gravado sem reiniciar." },
+-    Item { var: "VICTORY_PROBE_NEUTRAL", label: "LUZ NEUTRA ONDE NÃO HÁ ESTIMATIVA", values: &[("0.3", "LIGADA"), ("0", "DESLIGADA")], live: false, tab: Tab::Graficos,
++    Item { var: "VICTORY_PROBE_NEUTRAL", label: "LUZ NEUTRA SEM ESTIMATIVA", values: &[("0.3", "LIGADA"), ("0", "DESLIGADA")], live: false, tab: Tab::Graficos,
+         about: "LIGADA: luz cinza neutra onde a estimativa de luz não tem nenhuma, no lugar de um tom colorido. Não faz efeito com o ray tracing ligado nem com a estimativa de luz desligada." },
+-    Item { var: "VICTORY_AMBIENT_SPECULAR", label: "ESTIMATIVA DE REFLEXOS", values: ON_UNSET, live: false, tab: Tab::Graficos,
++    Item { var: "VICTORY_AMBIENT_SPECULAR", label: "REFLEXOS ESTIMADOS", values: ON_UNSET, live: false, tab: Tab::Graficos,
+         about: "LIGADO: os reflexos ganham um substituto do que mostrariam, no lugar do céu. Pode dar cores estranhas: desligue se os reflexos parecerem errados." },
+     Item { var: "VICTORY_AMBIENT_AIR", label: "LIMITE DA NÉVOA", values: &[("1", "1"), ("1.5", "1.5"), ("2", "2"), ("", "SEM LIMITE")], live: false, tab: Tab::Graficos,
+         about: "O máximo de luz que a névoa e o mormaço podem ter. Mais baixo impede a névoa de brilhar demais. SEM LIMITE: como o jogo faz." },
+@@ -118,68 +118,68 @@ const ITEMS: &[Item] = &[
+     // DESLIGADO dela) ou "1", e os dois ligam, para ninguém ficar sem por acidente (27/11/2026).
+     Item { var: "VICTORY_WATER_LIGHT", label: "LUZ DA ÁGUA", values: &[("", "LIGADA"), ("0", "DESLIGADA")], live: false, tab: Tab::Graficos,
+         about: "LIGADA: a água recebe a luz da própria profundidade. DESLIGADA: a água fica mais escura e mais azul, um pouco mais rápido." },
+-    Item { var: "VICTORY_LEAVE_OUT", label: "REPOSIÇÃO DE ROSTOS E CALOR NO AR", values: &[("02384a60fda6f2d0,731a39171b568298", "PULADOS"), ("", "RODAR (MAIS LENTO)")], live: false, tab: Tab::Graficos,
++    Item { var: "VICTORY_LEAVE_OUT", label: "CALOR NO AR E ROSTOS", values: &[("02384a60fda6f2d0,731a39171b568298", "PULADOS"), ("", "RODAR (MAIS LENTO)")], live: false, tab: Tab::Graficos,
+         about: "PULADOS: duas etapas do jogo ficam de fora, a reposição de rostos e o calor no ar. Mais rápido, e elas quebravam a imagem em algumas placas. RODAR: o jogo faz as duas." },
+     // TELA
+-    Item { var: CONSOLE, label: "CONSOLE", values: &[("series-x", "SERIES X"), ("series-s", "SERIES S (MAIS RÁPIDO)")], live: false, tab: Tab::Tela,
++    Item { var: CONSOLE, label: "PERFIL DO CONSOLE", values: &[("series-x", "SERIES X"), ("series-s", "SERIES S (MAIS RÁPIDO)")], live: false, tab: Tab::Tela,
+         about: "Como qual console o jogo roda. SERIES X: mais detalhe e imagem maior. SERIES S: menos detalhe, imagem menor, mais rápido nas placas menores." },
+-    Item { var: X_RES, label: "IMAGEM DO SERIES X", values: &[("1440", "2560X1440"), ("1080to1440", "1080P PARA 1440P"), ("4k", "3840X2160")], live: false, tab: Tab::Tela,
++    Item { var: X_RES, label: "RESOLUÇÃO DO SERIES X", values: &[("1440", "2560X1440"), ("1080to1440", "1080P PARA 1440P"), ("4k", "3840X2160")], live: false, tab: Tab::Tela,
+         about: "O tamanho em que o jogo desenha como Series X. Menor é mais rápido. 1080P PARA 1440P: desenha em 1080p e mostra em 1440p." },
+-    // No lugar de IMAGEM DO SERIES X quando o console é o Series S.
+-    Item { var: S_RES, label: "IMAGEM DO SERIES S", values: &[("540", "960X540 (DESEMPENHO)"), ("626", "1113X626"), ("720", "1280X720 (O DO JOGO)")], live: false, tab: Tab::Tela,
++    // No lugar de RESOLUÇÃO DO SERIES X quando o console é o Series S.
++    Item { var: S_RES, label: "RESOLUÇÃO DO SERIES S", values: &[("540", "960X540 (DESEMPENHO)"), ("626", "1113X626"), ("720", "1280X720 (O DO JOGO)")], live: false, tab: Tab::Tela,
+         about: "O tamanho em que o jogo desenha. A imagem é 1920x1080. Fora o 720, precisa de DLSS: 540 Desempenho, 626 Equilibrado, 720 Qualidade. Sem DLAA: ele para o jogo." },
+-    Item { var: "VICTORY_FULLSCREEN", label: "TELA CHEIA (SEM BORDA)", values: UNSET_ON, live: false, tab: Tab::Tela,
++    Item { var: "VICTORY_FULLSCREEN", label: "TELA CHEIA SEM BORDA", values: UNSET_ON, live: false, tab: Tab::Tela,
+         about: "LIGADO: o jogo ocupa a tela inteira numa janela sem borda. DESLIGADO: uma janela comum, que dá para mover e redimensionar." },
+     Item { var: "VICTORY_MENU_FPS", label: "LIMITE DE FPS", values: &[("1000", "SEM LIMITE"), ("120", "120"), ("60", "60"), ("30", "30 (O DO JOGO)")], live: false, tab: Tab::Tela,
+         about: "O máximo de quadros por segundo mostrados. 30 é o do jogo no console. Um limite deixa os quadros mais regulares e a placa mais fria. SEM LIMITE: quantos o PC fizer." },
+     Item { var: "VICTORY_FPS_LINE", label: "FPS NO CANTO DA TELA", values: &[("1", "LIGADO"), ("0", "DESLIGADO")], live: true, tab: Tab::Tela,
+         about: "A linha no alto da tela com os quadros por segundo (e os mostrados, com a geração de quadros)." },
+-    Item { var: "VICTORY_PANEL", label: "PAINEL DE NÚMEROS (F3)", values: &[("0", "DESLIGADO"), ("1", "LIGADO")], live: true, tab: Tab::Tela,
++    Item { var: "VICTORY_PANEL", label: "PAINEL TÉCNICO (F3)", values: &[("0", "DESLIGADO"), ("1", "LIGADO")], live: true, tab: Tab::Tela,
+         about: "Um painel de números: tempo de quadro, uso da placa e da memória, o que foi pulado ou está sendo esperado. F3 liga e desliga enquanto você joga." },
+     // O que segura o fps, e o que ajuda (panel.rs, `Advisor`; F2).
+-    Item { var: "VICTORY_ADVISOR", label: "O QUE LIMITA O FPS (F2)", values: &[("0", "DESLIGADO"), ("1", "LIGADO")], live: true, tab: Tab::Tela,
++    Item { var: "VICTORY_ADVISOR", label: "MONITOR DE GARGALO (F2)", values: &[("0", "DESLIGADO"), ("1", "LIGADO")], live: true, tab: Tab::Tela,
+         about: "Uma linha no alto diz o que segura os quadros (a placa, o processador, shaders ainda sendo feitos) e o que pode ajudar. F2 liga e desliga enquanto você joga." },
+     // As placas do PC (`adapters`): a lista aqui é só um substituto.
+     Item { var: ADAPTER, label: "PLACA DE VÍDEO", values: &[("", "AUTOMÁTICA")], live: false, tab: Tab::Tela,
+         about: "Qual placa de vídeo roda o jogo, num PC com mais de uma. AUTOMÁTICA deixa o Windows e o jogo escolherem." },
+     // CONTROLES
+-    Item { var: "VICTORY_CONTROLS", label: "CONTROLES", values: &[("", "AUTOMÁTICO"), ("keyboard", "TECLADO"), ("gamepad", "CONTROLE"), ("dualsense", "DUALSENSE (NATIVO)")], live: false, tab: Tab::Controles,
++    Item { var: "VICTORY_CONTROLS", label: "MODO DE CONTROLE", values: &[("", "AUTOMÁTICO"), ("keyboard", "TECLADO"), ("gamepad", "CONTROLE"), ("dualsense", "DUALSENSE (NATIVO)")], live: false, tab: Tab::Controles,
+         about: "AUTOMÁTICO: ícones de controle, e de teclado quando TECLADO E MOUSE está ligado. CONTROLE, DUALSENSE: só controles. TECLADO: o jogo sempre vê o teclado e o mouse." },
+-    Item { var: "VICTORY_MOUSE_CAPTURE", label: "PRENDER O MOUSE NA JANELA", values: UNSET_ON, live: false, tab: Tab::Controles,
++    Item { var: "VICTORY_MOUSE_CAPTURE", label: "CAPTURA DO MOUSE", values: UNSET_ON, live: false, tab: Tab::Controles,
+         about: "LIGADO: o mouse fica dentro da janela do jogo e o ponteiro some enquanto você joga. DESLIGADO: o ponteiro fica livre." },
+     // Teclas e sensibilidade em bindings.ini, em %LOCALAPPDATA%\victory (apps\victory\src\play.rs).
+     Item { var: "VICTORY_MNK", label: "TECLADO E MOUSE", values: UNSET_ON, live: false, tab: Tab::Controles,
+-        about: "LIGADO: jogar com teclado e mouse (as teclas ficam em TECLAS), com ícones de teclado no jogo. DESLIGADO: só controles, com ícones de controle." },
+-    Item { var: BINDS, label: "TECLAS", values: &[("", "ENTER ABRE")], live: false, tab: Tab::Controles,
++        about: "LIGADO: jogar com teclado e mouse (as teclas ficam em CONFIGURAR TECLAS), com ícones de teclado no jogo. DESLIGADO: só controles, com ícones de controle." },
++    Item { var: BINDS, label: "CONFIGURAR TECLAS", values: &[("", "ENTER ABRE")], live: false, tab: Tab::Controles,
+         about: "Enter abre a lista de ações e suas teclas, para trocar a tecla ou o botão do mouse de cada uma. Precisa de TECLADO E MOUSE ligado." },
+-    Item { var: "VICTORY_VEHICLE_AUTO_CENTER", label: "CÂMERA VOLTA PARA TRÁS DO VEÍCULO", values: UNSET_ON, live: true, tab: Tab::Controles,
++    Item { var: "VICTORY_VEHICLE_AUTO_CENTER", label: "CENTRALIZAR CÂMERA DO VEÍCULO", values: UNSET_ON, live: true, tab: Tab::Controles,
+         about: "LIGADO: o jogo volta a câmera para trás do veículo que você dirige. DESLIGADO: a câmera fica onde você a deixou." },
+     Item { var: "VICTORY_IME_ENGLISH", label: "TECLADO EM INGLÊS NO JOGO", values: UNSET_ON, live: false, tab: Tab::Controles,
+         about: "LIGADO: um layout de teclado em inglês é usado na janela do jogo, para que a entrada de outro idioma não tome as teclas." },
+     // AVANÇADO: as chaves do próprio motor.
+-    Item { var: "VICTORY_EARLY_DEPTH", label: "TESTE DE PROFUNDIDADE ANTECIPADO", values: ON_UNSET, live: false, tab: Tab::Avancado,
++    Item { var: "VICTORY_EARLY_DEPTH", label: "PROFUNDIDADE ANTECIPADA", values: ON_UNSET, live: false, tab: Tab::Avancado,
+         about: "LIGADO: pixels escondidos atrás de outros são descartados antes de serem coloridos, como no console. Mais rápido. DESLIGADO é para testes." },
+-    Item { var: "VICTORY_WC_NO_BACK", label: "PULAR CÓPIAS GRANDES DE VOLTA", values: ON_UNSET, live: false, tab: Tab::Avancado,
++    Item { var: "VICTORY_WC_NO_BACK", label: "PULAR CÓPIAS GRANDES", values: ON_UNSET, live: false, tab: Tab::Avancado,
+         about: "LIGADO: o que os shaders escrevem em buffers grandes fica na placa, sem cópia de volta ao PC a cada quadro. Mais rápido. Desligue só para testar uma parte faltando da imagem." },
+-    Item { var: "VICTORY_SOFT_VIEWS", label: "VISTAS SUAVES (SEM TRAVAR NOS CORTES)", values: &[("copies", "LIGADO"), ("", "DESLIGADO")], live: false, tab: Tab::Avancado,
++    Item { var: "VICTORY_SOFT_VIEWS", label: "VISTAS SUAVES (SEM TRAVAS)", values: &[("copies", "LIGADO"), ("", "DESLIGADO")], live: false, tab: Tab::Avancado,
+         about: "LIGADO: memória que o jogo mapeia duas vezes é mantida como cópias, não como vistas do Windows, que travavam o jogo nos cortes de cena." },
+     Item { var: "VICTORY_TEXTURE_NO_WAIT", label: "TEXTURAS SEM ESPERA", values: ON_UNSET, live: false, tab: Tab::Avancado,
+         about: "LIGADO: uma textura ainda carregando aparece com o que já tem, sem esperar. Menos travadas, uma textura borrada por um instante." },
+     Item { var: "VICTORY_PAINTED_EVERY", label: "TEXTURAS REPINTADAS", values: &[("", "DESLIGADO"), ("1", "TODO QUADRO"), ("4", "A CADA 4 QUADROS")], live: false, tab: Tab::Avancado,
+         about: "Texturas que o jogo repinta sem avisar são conferidas com essa frequência. Mais frequente mostra as mudanças antes, mas custa tempo. DESLIGADO: as conferências de sempre." },
+-    Item { var: "VICTORY_RELAY", label: "REVEZAMENTO (VELOCIDADE, TRIÂNGULOS)", values: STAGES, live: false, tab: Tab::Avancado,
++    Item { var: "VICTORY_RELAY", label: "REPASSE DE SUBMISSÃO", values: STAGES, live: false, tab: Tab::Avancado,
+         about: "Manda o desenho do jogo para a placa a partir de uma thread nossa. Estágios mais altos são mais rápidos e podem mostrar triângulos quebrados em alguns PCs: abaixe se acontecer." },
+     Item { var: "VICTORY_CARD_STEPS", label: "PASSOS NA PLACA", values: STAGES, live: false, tab: Tab::Avancado,
+         about: "Passos que esperavam a placa na CPU são feitos na placa, em ordem. Estágios mais altos são mais rápidos: abaixe se a imagem quebrar." },
+-    Item { var: "VICTORY_PLACED_FILLS", label: "CONSTANTES DEPOIS DAS CÓPIAS", values: UNSET_ON, live: false, tab: Tab::Avancado,
++    Item { var: "VICTORY_PLACED_FILLS", label: "CONSTANTES APÓS CÓPIAS", values: UNSET_ON, live: false, tab: Tab::Avancado,
+         about: "LIGADO: um preenchimento que lê o que uma cópia acabou de escrever pega o valor na placa, sem esperar. Mais rápido em alguns PCs." },
+-    Item { var: "VICTORY_NARROW_BARRIERS", label: "BARREIRAS ESTREITAS NA PLACA", values: UNSET_ON, live: false, tab: Tab::Avancado,
++    Item { var: "VICTORY_NARROW_BARRIERS", label: "BARREIRAS ESTREITAS", values: UNSET_ON, live: false, tab: Tab::Avancado,
+         about: "LIGADO: as esperas entre trabalhos da placa cobrem só o que é usado, não tudo. Pode ser mais rápido. É um teste: desligue se a imagem quebrar." },
+     Item { var: "VICTORY_INDIRECT_BATCH", label: "LOTES DE DESENHOS INDIRETOS", values: STAGES, live: false, tab: Tab::Avancado,
+         about: "Desenhos que o jogo manda a placa calcular vão em lotes. Estágios mais altos juntam mais: mais rápido. Abaixe se partes da imagem sumirem." },
+-    Item { var: "VICTORY_CARD_BUFFERS_MIN_KB", label: "COMPARAÇÕES NA PLACA A PARTIR DE (KB)", values: &[("64", "64"), ("1024", "1024")], live: false, tab: Tab::Avancado,
++    Item { var: "VICTORY_CARD_BUFFERS_MIN_KB", label: "COMPARAÇÕES NA PLACA (KB)", values: &[("64", "64"), ("1024", "1024")], live: false, tab: Tab::Avancado,
+         about: "O menor buffer do jogo conferido na placa, e não na CPU. 64 confere mais deles lá: menos tempo de CPU, mais memória da placa." },
+-    Item { var: "VICTORY_PORT_CONSTANTS", label: "HEAP DE CONSTANTES NO LUGAR", values: UNSET_ON, live: false, tab: Tab::Avancado,
++    Item { var: "VICTORY_PORT_CONSTANTS", label: "HEAP DE CONSTANTES DIRETO", values: UNSET_ON, live: false, tab: Tab::Avancado,
+         about: "LIGADO: o heap pequeno de gráficos do jogo fica na memória da placa no lugar, e não em cópias. É um teste: desligue se a imagem quebrar." },
+     // O THIN grava as chamadas de lista do jogo nas nossas threads: chaves dele e do que vem
+     // com ele. A geração de quadros precisa da linha de envios: sem THIN, o ASYNC SUBMIT a dá.
+@@ -254,7 +254,7 @@ const ASK_PRELOAD: (&str, &str, &str, &str) = (
+ );
+ 
+ /// A linha de créditos, no canto de baixo.
+-const CREDIT: &str = "AconteseNvidia · motor VIctory-NVIDIA (trustno1) · desenho do menu: sixmoon (srmoon) · GPL-3.0";
++const CREDIT: &str = "VItoriaBr · motor VIctory-NVIDIA (trustno1) · menu: sixmoon (srmoon) · GPL-3.0";
+ 
+ /// O nome de um save como o menu o mostra.
+ fn shown_name(name: &str) -> String {
+@@ -546,18 +546,27 @@ fn watch_keys() {
+     });
+ }
+ 
+-// As cores do menu: um painel escuro com o gradiente de pôr do sol (rosa → laranja).
+-const BACKDROP: Rgba = Rgba(6, 3, 12, 150);
+-const PANEL: Rgba = Rgba(20, 11, 30, 234);
+-const CARD: Rgba = Rgba(36, 20, 52, 236);
+-const WHITE: Rgba = Rgba(255, 255, 255, 255);
+-const DIM: Rgba = Rgba(206, 194, 222, 255);
+-const FAINT: Rgba = Rgba(255, 255, 255, 36);
+-const PINK: Rgba = Rgba(255, 79, 154, 255);
+-const ORANGE: Rgba = Rgba(255, 160, 72, 255);
+-const TEAL: Rgba = Rgba(72, 222, 206, 255);
+-const KEYCAP: Rgba = Rgba(255, 255, 255, 230);
+-const INK: Rgba = Rgba(24, 12, 34, 255);
++// Paleta GTA VI / Vice City centralizada (degradê violeta/ameixa, neon ciano-magenta e dourado).
++const BACKDROP: Rgba = Rgba(5, 4, 10, 175);
++const PANEL: Rgba = Rgba(14, 11, 28, 240);
++const PANEL_BOTTOM: Rgba = Rgba(38, 14, 34, 240);
++const CARD: Rgba = Rgba(22, 12, 34, 242);
++const WHITE: Rgba = Rgba(246, 245, 252, 255);
++const DIM: Rgba = Rgba(176, 162, 198, 255);
++const FAINT: Rgba = Rgba(255, 255, 255, 34);
++const PINK: Rgba = Rgba(255, 56, 168, 255);
++const ORANGE: Rgba = Rgba(248, 214, 114, 255);
++const TEAL: Rgba = Rgba(46, 242, 245, 255);
++const KEYCAP: Rgba = Rgba(246, 245, 252, 232);
++const INK: Rgba = Rgba(14, 11, 28, 255);
++const SELECTED_LEFT: Rgba = Rgba(72, 22, 86, 235);
++const SELECTED_RIGHT: Rgba = Rgba(36, 16, 52, 140);
++const SELECTED_BAR: Rgba = Rgba(255, 74, 178, 255);
++const DECO_CYAN: Rgba = Rgba(38, 156, 178, 210);
++const DECO_PINK: Rgba = Rgba(188, 58, 142, 210);
++const BADGE_TOP: Rgba = Rgba(116, 86, 245, 255);
++const BADGE_MID: Rgba = Rgba(255, 72, 168, 255);
++const BADGE_BOT: Rgba = Rgba(252, 196, 92, 255);
+ 
+ /// Uma faixa com cor que vai de `from` (à esquerda) a `to` (à direita).
+ fn gradient(canvas: &mut Canvas, x: i32, y: i32, w: i32, h: i32, from: Rgba, to: Rgba) {
+@@ -569,6 +578,88 @@ fn gradient(canvas: &mut Canvas, x: i32, y: i32, w: i32, h: i32, from: Rgba, to:
+     }
+ }
+ 
++/// Moldura dupla Art Déco e cantoneiras geométricas do tema GTA VI.
++fn draw_art_deco_frame(canvas: &mut Canvas, px: i32, py: i32, pw: i32, ph: i32, s: impl Fn(f32) -> i32, badge_zone: bool) {
++    let rim = s(3.0).max(2);
++    // Borda externa neon (ciano -> magenta).
++    gradient(canvas, px, py, pw, rim, TEAL, PINK);
++    gradient(canvas, px, py + ph - rim, pw, rim, TEAL, PINK);
++    canvas.rect(px, py, rim, ph, TEAL);
++    canvas.rect(px + pw - rim, py, rim, ph, PINK);
++
++    // Moldura dupla interna.
++    let i1 = s(10.0).max(5);
++    let i2 = s(15.0).max(8);
++    let top_r = if badge_zone { px + pw - s(104.0) } else { px + pw - i1 };
++    let top_r2 = if badge_zone { px + pw - s(104.0) } else { px + pw - i2 };
++    gradient(canvas, px + i1, py + i1, (top_r - (px + i1)).max(0), 1, DECO_CYAN, DECO_PINK);
++    gradient(canvas, px + i2, py + i2, (top_r2 - (px + i2)).max(0), 1, DECO_CYAN, DECO_PINK);
++    gradient(canvas, px + i1, py + ph - i1, pw - 2 * i1, 1, DECO_CYAN, DECO_PINK);
++    gradient(canvas, px + i2, py + ph - i2, pw - 2 * i2, 1, DECO_CYAN, DECO_PINK);
++
++    canvas.vline(px + i1, py + i1, ph - 2 * i1, DECO_CYAN);
++    canvas.vline(px + i2, py + i2, ph - 2 * i2, DECO_CYAN);
++    let right_t = if badge_zone { py + s(64.0) } else { py + i1 };
++    let right_t2 = if badge_zone { py + s(64.0) } else { py + i2 };
++    canvas.vline(px + pw - i1, right_t, (py + ph - i1 - right_t).max(0), DECO_PINK);
++    canvas.vline(px + pw - i2, right_t2, (py + ph - i2 - right_t2).max(0), DECO_PINK);
++
++    // Cantoneiras Art Déco.
++    let box_sz = s(18.0).max(8);
++    let mut corner = |cx: i32, cy: i32, c: Rgba| {
++        canvas.hline(cx, cy, box_sz, c);
++        canvas.hline(cx, cy + box_sz, box_sz, c);
++        canvas.vline(cx, cy, box_sz, c);
++        canvas.vline(cx + box_sz, cy, box_sz, c);
++    };
++    corner(px + i1, py + i1, DECO_CYAN);
++    corner(px + i1, py + ph - i1 - box_sz, DECO_CYAN);
++    corner(px + pw - i1 - box_sz, py + ph - i1 - box_sz, DECO_PINK);
++    if !badge_zone {
++        corner(px + pw - i1 - box_sz, py + i1, DECO_PINK);
++    }
++}
++
++/// Emblema geométrico "VI" no canto superior direito com degradê roxo -> rosa -> dourado.
++fn draw_vi_badge(canvas: &mut Canvas, bx: i32, by: i32, scale: i32) {
++    #[rustfmt::skip]
++    const VI: [u32; 15] = [
++        0b11111_0000000_11111_00_111111,
++        0b11111_0000000_11111_00_111111,
++        0b011111_00000_111110_00_011110,
++        0b011111_00000_111110_00_011110,
++        0b0011111_000_1111100_00_011110,
++        0b0011111_000_1111100_00_011110,
++        0b00011111_0_11111000_00_011110,
++        0b00011111_0_11111000_00_011110,
++        0b00001111111110000_00_011110,
++        0b00001111111110000_00_011110,
++        0b00000111111100000_00_011110,
++        0b00000111111100000_00_011110,
++        0b00000011111000000_00_011110,
++        0b00000001110000000_00_111111,
++        0b00000000100000000_00_111111,
++    ];
++    let ps = scale.max(1);
++    let mix = |a: Rgba, b: Rgba, num: usize, den: usize| -> Rgba {
++        let m = |x: u8, y: u8| (i32::from(x) + (i32::from(y) - i32::from(x)) * num as i32 / den.max(1) as i32) as u8;
++        Rgba(m(a.0, b.0), m(a.1, b.1), m(a.2, b.2), 255)
++    };
++    for (row, &bits) in VI.iter().enumerate() {
++        let col_rgb = if row < 7 {
++            mix(BADGE_TOP, BADGE_MID, row, 7)
++        } else {
++            mix(BADGE_MID, BADGE_BOT, row - 7, 7)
++        };
++        for col in 0..25usize {
++            if (bits >> (24 - col)) & 1 != 0 {
++                canvas.rect(bx + (col as i32 + 1) * ps, by + (row as i32 + 1) * ps, ps, ps, INK);
++                canvas.rect(bx + col as i32 * ps, by + row as i32 * ps, ps, ps, col_rgb);
++            }
++        }
++    }
++}
++
+ /// Uma linha da lista como o menu a desenha.
+ struct Entry {
+     label: String,
+@@ -1363,21 +1454,24 @@ impl Menu {
+         let st = |face: Face, size: f32, colour: Rgba, align: Align| Style { face, size: s(size).max(8) as u32, colour, align, upper: false };
+         canvas.clear();
+         canvas.rect(0, 0, w, h, BACKDROP);
+-        // O painel, com a faixa de pôr do sol no alto.
++        // Painel principal com degradê Vice City, borda neon e moldura Art Déco.
+         let pw = (w - 2 * s(100.0)).clamp(w.min(s(640.0)), s(1720.0)).min(w);
+         let ph = (h - 2 * s(60.0)).max(h.min(s(420.0))).min(h);
+         let (px, py) = ((w - pw) / 2, (h - ph) / 2);
+-        canvas.rect(px, py, pw, ph, PANEL);
+-        gradient(canvas, px, py, pw, s(6.0), PINK, ORANGE);
++        canvas.vgradient(px, py, pw, ph, PANEL, PANEL_BOTTOM);
++        draw_art_deco_frame(canvas, px, py, pw, ph, &s, true);
++        let badge_scale = (h / 450).clamp(1, 4);
++        draw_vi_badge(canvas, px + pw - s(88.0), py + s(20.0), badge_scale);
++
+         let left = px + s(48.0);
+         let right = px + pw - s(48.0);
+-        let (title_w, _) = canvas.text("ACONTESENVIDIA", left, py + s(26.0), st(Face::Heading, 46.0, WHITE, Align::Left));
+-        canvas.text("CONFIGURAÇÕES", left + title_w + s(18.0), py + s(44.0), st(Face::Heading, 26.0, PINK, Align::Left));
++        let (title_w, _) = canvas.text("VITORIABR", left, py + s(26.0), st(Face::Heading, 46.0, TEAL, Align::Left));
++        canvas.text("CONFIGURAÇÕES", left + title_w + s(18.0), py + s(40.0), st(Face::Heading, 28.0, ORANGE, Align::Left));
+         let close_hint = match crate::settings_pad_mode() {
+             crate::SettingsPadMode::Off => "F1 OU ESC FECHA",
+             _ => "F1, ESC OU B FECHA",
+         };
+-        canvas.text(close_hint, right, py + s(44.0), st(Face::Heading, 22.0, DIM, Align::Right));
++        canvas.text(close_hint, right - s(76.0), py + s(42.0), st(Face::Heading, 22.0, DIM, Align::Right));
+         // As abas.
+         let tab_y = py + s(104.0);
+         let mut x = left;
+@@ -1387,11 +1481,11 @@ impl Menu {
+             let (tw, _) = Canvas::measure(name, style);
+             let active = t == self.tab;
+             if active && self.on_tabs && !sub && self.ask.is_none() {
+-                canvas.rect(x - s(14.0), tab_y - s(6.0), tw + s(28.0), s(48.0), FAINT);
++                canvas.rect(x - s(14.0), tab_y - s(6.0), tw + s(28.0), s(48.0), SELECTED_LEFT);
+             }
+             canvas.text(name, x, tab_y, Style { colour: if active { WHITE } else { DIM }, ..style });
+             if active {
+-                gradient(canvas, x, tab_y + s(40.0), tw, s(4.0), PINK, ORANGE);
++                gradient(canvas, x, tab_y + s(40.0), tw, s(4.0), TEAL, PINK);
+             }
+             x += tw + s(46.0);
+         }
+@@ -1410,14 +1504,25 @@ impl Menu {
+             let y = list_top + (k - first) as i32 * row_h;
+             let on = picked == Some(k) && self.ask.is_none();
+             if on {
+-                gradient(canvas, left - s(18.0), y, list_w, row_h, Rgba(255, 79, 154, 215), Rgba(255, 160, 72, 60));
++                gradient(canvas, left - s(18.0), y, list_w, row_h, SELECTED_LEFT, SELECTED_RIGHT);
++                canvas.rect(left - s(18.0), y, s(5.0).max(3), row_h, SELECTED_BAR);
++                gradient(canvas, left - s(18.0), y, list_w, 1, TEAL, PINK);
++                gradient(canvas, left - s(18.0), y + row_h - 1, list_w, 1, TEAL, PINK);
+             }
+             let face = if entry.value.is_none() { Face::Heading } else { Face::Body };
+-            canvas.text(&entry.label, left, y + s(11.0), st(face, 25.0, WHITE, Align::Left));
++            let label_col = if on && entry.value.is_none() {
++                ORANGE
++            } else if on {
++                WHITE
++            } else {
++                Rgba(226, 224, 238, 255)
++            };
++            canvas.text(&entry.label, left, y + s(11.0), st(face, 25.0, label_col, Align::Left));
+             let mut tag_right = value_right;
+             if let Some(value) = &entry.value {
+                 let shown = if on { format!("‹  {value}  ›") } else { value.clone() };
+-                let (vw, _) = canvas.text(&shown, value_right, y + s(11.0), st(Face::Body, 25.0, if on { WHITE } else { DIM }, Align::Right));
++                let val_col = if on { ORANGE } else { DIM };
++                let (vw, _) = canvas.text(&shown, value_right, y + s(11.0), st(Face::Body, 25.0, val_col, Align::Right));
+                 tag_right = value_right - vw - s(18.0);
+             }
+             if let Some((tag, colour)) = entry.tag {
+@@ -1425,7 +1530,7 @@ impl Menu {
+             }
+         }
+         if first > 0 {
+-            canvas.text("▲", value_right, list_top - s(26.0), st(Face::Heading, 20.0, DIM, Align::Right));
++            canvas.text("▲", value_right, list_top - s(26.0), st(Face::Heading, 20.0, TEAL, Align::Right));
+         }
+         if first + max_rows < entries.len() {
+             canvas.text("▼ MAIS", value_right, list_top + max_rows as i32 * row_h, st(Face::Heading, 20.0, PINK, Align::Right));
+@@ -1435,16 +1540,19 @@ impl Menu {
+         let card_h = footer_top - list_top - s(14.0);
+         if card_w > s(200.0) && card_h > s(120.0) {
+             canvas.rect(card_x, list_top, card_w, card_h, CARD);
+-            gradient(canvas, card_x, list_top, card_w, s(4.0), PINK, ORANGE);
++            gradient(canvas, card_x, list_top, card_w, s(4.0), TEAL, PINK);
++            canvas.hline(card_x, list_top + card_h - 1, card_w, FAINT);
++            canvas.vline(card_x, list_top, card_h, FAINT);
++            canvas.vline(card_x + card_w - 1, list_top, card_h, FAINT);
+             let inner = card_w - s(56.0);
+             let mut yy = list_top + s(28.0);
+-            let head = st(Face::Heading, 30.0, WHITE, Align::Left);
++            let head = st(Face::Heading, 30.0, TEAL, Align::Left);
+             for line in Canvas::wrap(&title, inner, head) {
+                 canvas.text(&line, card_x + s(28.0), yy, head);
+                 yy += s(38.0);
+             }
+             yy += s(10.0);
+-            let body = st(Face::Light, 23.0, DIM, Align::Left);
++            let body = st(Face::Light, 23.0, WHITE, Align::Left);
+             for line in Canvas::wrap(&about, inner, body) {
+                 if yy > list_top + card_h - s(70.0) {
+                     break;
+@@ -1488,15 +1596,15 @@ impl Menu {
+                 Ask::Restart => ASK_RESTART,
+                 Ask::Preload => ASK_PRELOAD,
+             };
+-            canvas.rect(0, 0, w, h, Rgba(6, 3, 12, 170));
++            canvas.rect(0, 0, w, h, Rgba(5, 4, 10, 185));
+             let box_w = s(1040.0).min(w - s(40.0));
+             let body = st(Face::Body, 24.0, DIM, Align::Left);
+             let lines = Canvas::wrap(text, box_w - s(80.0), body);
+             let box_h = s(110.0) + lines.len() as i32 * s(33.0) + s(120.0);
+             let (bx, by) = ((w - box_w) / 2, (h - box_h) / 2);
+-            canvas.rect(bx, by, box_w, box_h, CARD);
+-            gradient(canvas, bx, by, box_w, s(6.0), PINK, ORANGE);
+-            canvas.text(ask_title, bx + s(40.0), by + s(34.0), st(Face::Heading, 34.0, WHITE, Align::Left));
++            canvas.vgradient(bx, by, box_w, box_h, PANEL, PANEL_BOTTOM);
++            draw_art_deco_frame(canvas, bx, by, box_w, box_h, &s, false);
++            canvas.text(ask_title, bx + s(40.0), by + s(34.0), st(Face::Heading, 34.0, TEAL, Align::Left));
+             let mut yy = by + s(96.0);
+             for line in &lines {
+                 canvas.text(line, bx + s(40.0), yy, body);
+@@ -1571,8 +1679,8 @@ impl Menu {
+                     let s = |v: f32| (v * height as f32 / 1080.0).round() as i32;
+                     let style = Style { face: Face::Heading, size: s(24.0).max(8) as u32, colour: WHITE, align: Align::Left, upper: false };
+                     let (tw, _) = Canvas::measure(l, style);
+-                    canvas.rect(s(10.0), s(10.0), tw + s(24.0), s(38.0), Rgba(20, 11, 30, 180));
+-                    gradient(&mut canvas, s(10.0), s(10.0), tw + s(24.0), s(3.0), PINK, ORANGE);
++                    canvas.rect(s(10.0), s(10.0), tw + s(24.0), s(38.0), PANEL);
++                    gradient(&mut canvas, s(10.0), s(10.0), tw + s(24.0), s(3.0), TEAL, PINK);
+                     canvas.text(l, s(22.0), s(16.0), style);
+                 }
+             }
+diff --git a/crates/victory-gpu/src/host/panel.rs b/crates/victory-gpu/src/host/panel.rs
+index a82eff24..8302d185 100644
+--- a/crates/victory-gpu/src/host/panel.rs
++++ b/crates/victory-gpu/src/host/panel.rs
+@@ -696,23 +696,11 @@ const FIRST_START: [&str; 2] = [
+     "THE GAME IS DOING. KEEP IT ON: F2, OR F1 > WHAT LIMITS FPS (F2)",
+ ];
+ 
+-/// Whether this is the first start of this build here: its mark
+-/// (`%LOCALAPPDATA%\victory\advisor-shown\<build>`) is written now, so the next start is not.
+-/// `VICTORY_ADVISOR_FIRST=0`: never shown by itself.
++/// Whether this build shows the performance explainer by itself: only when asked
++/// (`VICTORY_ADVISOR_FIRST=1`). Off by default, so a new build no longer opens with the
++/// "SHADERS STILL COMPILING" box; F2 and F1 still show it on demand.
+ fn first_start_of_build() -> bool {
+-    if std::env::var_os("VICTORY_ADVISOR_FIRST").is_some_and(|v| v == "0") {
+-        return false;
+-    }
+-    let Some(home) = std::env::var_os("LOCALAPPDATA") else { return false };
+-    let build: String = env!("VICTORY_BUILD").chars().map(|c| if c.is_ascii_alphanumeric() || c == '.' || c == '-' { c } else { '_' }).collect();
+-    let mark = std::path::Path::new(&home).join("victory").join("advisor-shown").join(build);
+-    if mark.exists() {
+-        return false;
+-    }
+-    let _ = std::fs::create_dir_all(mark.parent().unwrap_or(&mark));
+-    // (Unwritten, it is shown again at the next start: no harm.)
+-    let _ = std::fs::write(&mark, "the performance explainer was shown on this build's first start\r\n");
+-    true
++    std::env::var_os("VICTORY_ADVISOR_FIRST").is_some_and(|v| v == "1")
+ }
+ 
+ /// What a half second of play said, for [`advice`].
+diff --git a/crates/victory-gpu/src/host/ui.rs b/crates/victory-gpu/src/host/ui.rs
+index a48a0b64..27dda55f 100644
+--- a/crates/victory-gpu/src/host/ui.rs
++++ b/crates/victory-gpu/src/host/ui.rs
+@@ -173,11 +173,32 @@ impl Canvas {
+         }
+     }
+ 
+-    /// A one-pixel line.
++    /// A one-pixel horizontal line.
+     pub(super) fn hline(&mut self, x: i32, y: i32, w: i32, c: Rgba) {
+         self.rect(x, y, w, 1, c);
+     }
+ 
++    /// A one-pixel vertical line.
++    pub(super) fn vline(&mut self, x: i32, y: i32, h: i32, c: Rgba) {
++        self.rect(x, y, 1, h, c);
++    }
++
++    /// A vertical gradient from `top` to `bottom`.
++    pub(super) fn vgradient(&mut self, x: i32, y: i32, w: i32, h: i32, top: Rgba, bottom: Rgba) {
++        let span = (h - 1).max(1) as f32;
++        for j in 0..h.max(0) {
++            let t = j as f32 / span;
++            let mix = |a: u8, b: u8| (f32::from(a) + (f32::from(b) - f32::from(a)) * t).round() as u8;
++            self.rect(
++                x,
++                y + j,
++                w,
++                1,
++                Rgba(mix(top.0, bottom.0), mix(top.1, bottom.1), mix(top.2, bottom.2), mix(top.3, bottom.3)),
++            );
++        }
++    }
++
+     /// Text at (x, y) (the top of the line; x is the left, centre or right
+     /// edge as `style.align` says). Returns the box it took (w, h).
+     pub(super) fn text(&mut self, text: &str, x: i32, y: i32, style: Style) -> (i32, i32) {
+@@ -254,7 +275,7 @@ impl Gdi {
+         let (names, weight): (&[&str], i32) = match face {
+             Face::Heading => (&["Bahnschrift SemiBold Condensed", "Bahnschrift Condensed", "Impact", "Arial Narrow"], 600),
+             Face::Body => (&["Segoe UI", "Bahnschrift", "Arial"], 500),
+-            Face::Light => (&["Segoe UI", "Bahnschrift Light", "Arial"], 300),
++            Face::Light => (&["Segoe UI Light", "Segoe UI", "Bahnschrift Light", "Arial"], 300),
+         };
+         for name in names {
+             let wide: Vec<u16> = name.encode_utf16().chain([0]).collect();
+-- 
+2.54.0.windows.3
+

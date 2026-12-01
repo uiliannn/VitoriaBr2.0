@@ -1,0 +1,7 @@
+﻿game_dir = ""
+engine = 'engine\VitoriaBR.exe'
+data_dir = 'VitoriaBR\dados'
+cache_dir = 'VitoriaBR\cache'
+nvidia_dir = 'VitoriaBR\nvidia'
+menu_file = 'VitoriaBR\config\VitoriaBR.txt'
+capa = ""

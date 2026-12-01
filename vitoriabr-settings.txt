@@ -1,0 +1,12 @@
+﻿# Saved by the F1 menu; applied over the play settings at every start (an empty value: unset).
+VitoriaBR_MENU_DLSS=quality
+VitoriaBR_MENU_FRAMEGEN=2
+VitoriaBR_MENU_FG_TYPE=dlss
+VitoriaBR_MENU_CONSOLE=series-x
+VitoriaBR_MENU_RES=1080to1440
+VitoriaBR_MENU_FPS=1000
+VitoriaBR_MNK=1
+VitoriaBR_WATER_LIGHT=1
+VitoriaBR_FPS_LINE=0
+VitoriaBR_PANEL=1
+VitoriaBR_BVH_BUILDER=1
